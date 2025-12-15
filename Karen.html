@@ -1,0 +1,649 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Karen 2026 丙午年風水作戰室</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+HK:wght@300;400;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Noto Sans HK', sans-serif; }
+        .chart-container { 
+            position: relative; 
+            width: 100%; 
+            max-width: 600px; 
+            margin-left: auto; 
+            margin-right: auto; 
+            height: 300px; 
+            max-height: 400px; 
+        } 
+        @media (min-width: 768px) { .chart-container { height: 350px; } }
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(226, 232, 240, 0.8);
+        }
+        .compass-grid-item {
+            transition: all 0.3s ease;
+        }
+        .compass-grid-item:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+        }
+        .active-zone {
+            ring-width: 2px;
+            ring-color: #3B82F6;
+            transform: scale(1.02);
+        }
+        /* Custom scrollbar for checklist */
+        .checklist-container::-webkit-scrollbar {
+            width: 6px;
+        }
+        .checklist-container::-webkit-scrollbar-track {
+            background: rgba(0,0,0,0.1);
+        }
+        .checklist-container::-webkit-scrollbar-thumb {
+            background: rgba(255,255,255,0.3);
+            border-radius: 3px;
+        }
+    </style>
+    <!-- Chosen Palette: [Professional Blue & Gold] - Deep Navy (#1e3a8a) for Water (Cure), Gold (#b45309) for Metal (Wealth), Cool Grey/White for background (Balance). -->
+    <!-- Application Structure Plan: [Dashboard Layout] - 
+        1. Hero Section: Personal Bazi summary & Core Strategy (Water cooling Fire).
+        2. Interactive Luo Shu Grid (House Map): A 3x3 grid representing the home's sectors. User clicks sectors (N, S, E, W, etc.) to reveal specific Feng Shui cures based on the report.
+        3. Yearly Rhythm Chart: Line chart showing the "Stress vs. Wealth" curve over the 12 lunar months.
+        4. Action Checklist: Interactive to-do list for immediate cures.
+    -->
+    <!-- Visualization & Content Choices: [
+        1. Elemental Balance (Donut Chart) -> Goal: Inform -> Show the excess Fire vs. lack of Water. -> Chart.js
+        2. Monthly Luck vs. Stress (Line Chart) -> Goal: Change -> Visualize the emotional/wealth roller coaster. -> Chart.js
+        3. Home Feng Shui Grid (Interactive CSS Grid) -> Goal: Organize/Relationships -> Map the physical space to stars. -> HTML/Tailwind/JS
+        4. Cures Checklist (Dynamic List) -> Goal: Organize -> Actionable takeaways. -> JS/HTML
+    ] -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased selection:bg-blue-100 selection:text-blue-900">
+
+    <!-- Header / Hero -->
+    <header class="bg-slate-900 text-white py-12 px-4 shadow-lg relative overflow-hidden">
+        <!-- Background decorative element -->
+        <div class="absolute top-0 right-0 p-8 opacity-5 font-bold text-9xl select-none pointer-events-none">丙午</div>
+        
+        <div class="max-w-6xl mx-auto relative z-10">
+            <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-6">
+                <div>
+                    <h1 class="text-3xl md:text-5xl font-bold tracking-tight mb-2">Karen 2026 風水作戰室</h1>
+                    <p class="text-blue-200 text-lg md:text-xl font-light">乙丑年 · 甲戌日 · 丙午流年</p>
+                </div>
+                <div class="bg-blue-800 bg-opacity-50 rounded-lg p-4 backdrop-blur-sm border border-blue-700">
+                    <p class="text-sm text-blue-300 uppercase tracking-wider mb-1">年度戰略核心</p>
+                    <p class="text-2xl font-bold text-white">以水潤木 · 降溫保命</p>
+                </div>
+            </div>
+            
+            <div class="mt-8 grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div class="bg-white/10 p-4 rounded backdrop-blur-sm border-l-4 border-yellow-500">
+                    <h3 class="font-bold text-yellow-400">🔥 烈火煉金</h3>
+                    <p class="text-sm text-gray-200 mt-1">才華大爆發，賺錢機會多，但容易燒乾腦汁。</p>
+                </div>
+                <div class="bg-white/10 p-4 rounded backdrop-blur-sm border-l-4 border-red-500">
+                    <h3 class="font-bold text-red-400">🎢 情緒過山車</h3>
+                    <p class="text-sm text-gray-200 mt-1">燥底指數爆燈，小心「鬧老細」或「家變」。</p>
+                </div>
+                <div class="bg-white/10 p-4 rounded backdrop-blur-sm border-l-4 border-blue-400">
+                    <h3 class="font-bold text-blue-300">💧 救命密碼</h3>
+                    <p class="text-sm text-gray-200 mt-1">藍色、黑色、北方、水。見火就要避。</p>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-6xl mx-auto px-4 py-8 space-y-12">
+
+        <!-- Intro Text -->
+        <section>
+            <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-6 md:p-8">
+                <h2 class="text-2xl font-bold text-slate-800 mb-4 flex items-center">
+                    <span class="bg-blue-600 w-2 h-8 mr-3 rounded-full"></span>
+                    戰場概況：點解 2026 咁特別？
+                </h2>
+                <p class="text-slate-600 leading-relaxed mb-6">
+                    Karen，2026 丙午年對你呢個「甲木人」黎講，係一場極限挑戰。木生火，代表你會燃燒自己去照亮別人（或者照亮你個銀行戶口）。
+                    你會覺得個腦轉得好快，好多 idea，但身體同情緒會長期處於「過熱」狀態。
+                    下面個圖表顯示咗你今年五行能量嘅失衡狀況，你會見到「火」同「土」太旺，而最需要嘅「水」嚴重不足。
+                </p>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-8 items-center">
+                    <!-- Chart 1: Elemental Balance -->
+                    <div class="chart-container">
+                        <canvas id="elementChart"></canvas>
+                    </div>
+                    <div class="space-y-4">
+                        <div class="p-4 bg-blue-50 rounded-lg border border-blue-100">
+                            <h4 class="font-bold text-blue-800 mb-1">🌊 水 (印星) - 急需補充</h4>
+                            <p class="text-sm text-blue-700">水係你嘅智慧同冷靜。今年火太猛燒乾咗水，所以你要刻意用風水同衣著（藍/黑/灰）黎補救。</p>
+                        </div>
+                        <div class="p-4 bg-orange-50 rounded-lg border border-orange-100">
+                            <h4 class="font-bold text-orange-800 mb-1">🔥 火 (食傷) - 能量過剩</h4>
+                            <p class="text-sm text-orange-700">火代表才華同脾氣。太多火會令人急躁、容易惹是非（傷官見官）。要用「土」去洩火，或者用「水」去克制。</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Interactive House Grid -->
+        <section id="house-grid">
+            <h2 class="text-2xl font-bold text-slate-800 mb-2 flex items-center">
+                <span class="bg-indigo-600 w-2 h-8 mr-3 rounded-full"></span>
+                家居陣地戰：九宮飛星佈局
+            </h2>
+            <p class="text-slate-600 mb-6">
+                這不是普通的平面圖，這是你的 2026 戰略地圖。點擊下方的九宮格方位，查看你的睡床、辦公桌以及需要避開的「地雷區」具體化解方法。
+                <span class="block mt-2 text-sm text-indigo-600 font-medium">👇 點擊格子查看詳情</span>
+            </p>
+
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                <!-- Left: The Grid -->
+                <div class="bg-white p-6 rounded-xl shadow-lg border border-slate-200 h-fit">
+                    <div class="grid grid-cols-3 gap-2 aspect-square max-w-md mx-auto relative">
+                        <!-- North Label -->
+                        <div class="absolute -top-6 left-1/2 -translate-x-1/2 text-xs font-bold text-slate-400 uppercase tracking-widest">正北 (North)</div>
+                        
+                        <!-- Grid Items -->
+                        <!-- SE -->
+                        <button onclick="showZone('SE')" class="compass-grid-item bg-slate-50 hover:bg-slate-100 border border-slate-200 rounded p-2 flex flex-col items-center justify-center text-slate-500 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                            <span class="text-xs font-bold mb-1">東南</span>
+                            <span class="text-lg">4</span>
+                        </button>
+                        <!-- S -->
+                        <button onclick="showZone('S')" class="compass-grid-item bg-slate-50 hover:bg-slate-100 border border-slate-200 rounded p-2 flex flex-col items-center justify-center text-slate-500 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                            <span class="text-xs font-bold mb-1">正南</span>
+                            <span class="text-lg">9</span>
+                        </button>
+                        <!-- SW -->
+                        <button onclick="showZone('SW')" class="compass-grid-item bg-red-50 hover:bg-red-100 border border-red-200 rounded p-2 flex flex-col items-center justify-center text-red-600 relative group focus:outline-none focus:ring-2 focus:ring-red-500">
+                            <span class="absolute top-1 right-1 text-xs">⚠️</span>
+                            <span class="text-xs font-bold mb-1">西南</span>
+                            <span class="text-lg font-bold">2</span>
+                        </button>
+
+                        <!-- E -->
+                        <button onclick="showZone('E')" class="compass-grid-item bg-blue-50 hover:bg-blue-100 border border-blue-300 rounded p-2 flex flex-col items-center justify-center text-blue-700 relative ring-2 ring-blue-500 ring-offset-2 focus:outline-none">
+                            <span class="absolute top-1 right-1 text-xs">🛏️</span>
+                            <span class="text-xs font-bold mb-1">正東</span>
+                            <span class="text-lg font-bold">1</span>
+                        </button>
+                        <!-- Center -->
+                        <div class="bg-slate-800 text-white rounded p-2 flex flex-col items-center justify-center shadow-inner select-none">
+                            <span class="text-xs text-slate-400 mb-1">中宮</span>
+                            <span class="text-xl font-bold">2026</span>
+                        </div>
+                        <!-- W -->
+                        <button onclick="showZone('W')" class="compass-grid-item bg-yellow-50 hover:bg-yellow-100 border border-yellow-300 rounded p-2 flex flex-col items-center justify-center text-yellow-700 relative ring-2 ring-yellow-500 ring-offset-2 focus:outline-none">
+                            <span class="absolute top-1 right-1 text-xs">💻</span>
+                            <span class="text-xs font-bold mb-1">正西</span>
+                            <span class="text-lg font-bold">9</span>
+                        </button>
+
+                        <!-- NE -->
+                        <button onclick="showZone('NE')" class="compass-grid-item bg-slate-50 hover:bg-slate-100 border border-slate-200 rounded p-2 flex flex-col items-center justify-center text-slate-500 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                            <span class="text-xs font-bold mb-1">東北</span>
+                            <span class="text-lg">8</span>
+                        </button>
+                        <!-- N -->
+                        <button onclick="showZone('N')" class="compass-grid-item bg-red-100 hover:bg-red-200 border border-red-400 rounded p-2 flex flex-col items-center justify-center text-red-800 relative group focus:outline-none focus:ring-2 focus:ring-red-500">
+                            <span class="absolute top-1 right-1 text-xs">🚫</span>
+                            <span class="text-xs font-bold mb-1">正北</span>
+                            <span class="text-lg font-bold">5</span>
+                        </button>
+                        <!-- NW -->
+                        <button onclick="showZone('NW')" class="compass-grid-item bg-orange-50 hover:bg-orange-100 border border-orange-200 rounded p-2 flex flex-col items-center justify-center text-orange-600 relative focus:outline-none focus:ring-2 focus:ring-orange-500">
+                            <span class="absolute top-1 right-1 text-xs">🤬</span>
+                            <span class="text-xs font-bold mb-1">西北</span>
+                            <span class="text-lg font-bold">3</span>
+                        </button>
+                        
+                        <!-- South Label (at bottom for map orientation usually, but standard UI puts N top) -->
+                    </div>
+                </div>
+
+                <!-- Right: The Details Panel -->
+                <div class="lg:col-span-2 bg-slate-50 rounded-xl border border-slate-200 p-6 md:p-8 flex flex-col justify-center min-h-[300px]" id="zone-details">
+                    <!-- Content injected by JS -->
+                    <div class="text-center text-slate-500">
+                        <div class="text-4xl mb-4">🏠</div>
+                        <h3 class="text-xl font-bold mb-2">點擊左側方位查看詳情</h3>
+                        <p>重點關注：正東（睡床）、正西（辦公）、正北（災位）。</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Yearly Flow Chart -->
+        <section>
+            <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-6 md:p-8">
+                <h2 class="text-2xl font-bold text-slate-800 mb-2 flex items-center">
+                    <span class="bg-green-600 w-2 h-8 mr-3 rounded-full"></span>
+                    2026 流月運勢：情緒與財運的博弈
+                </h2>
+                <p class="text-slate-600 mb-6">
+                    這張圖表預測了你未來一年的狀態起伏。紅線代表「壓力/燥底指數」，綠線代表「財運/機遇」。
+                    <br>留意 **農曆五月、六月**（火最旺），壓力爆煲；**農曆九月** 雖然財運高，但係「伏吟」月，心情會最差。
+                </p>
+                <div class="chart-container w-full">
+                    <canvas id="yearlyChart"></canvas>
+                </div>
+                <div class="mt-4 p-4 bg-yellow-50 text-yellow-800 rounded border border-yellow-200 text-sm flex items-start">
+                    <span class="text-lg mr-2">💡</span>
+                    <div>
+                        <strong>互動提示：</strong> 點擊或懸停在圖表上的月份點，查看當月的具體「生存錦囊」。
+                    </div>
+                </div>
+                <div id="month-advice-display" class="mt-4 p-4 bg-slate-800 text-white rounded hidden transition-all duration-300 shadow-md">
+                    <!-- Dynamic Month Advice -->
+                </div>
+            </div>
+        </section>
+
+        <!-- Action Checklist -->
+        <section class="bg-indigo-900 text-white rounded-2xl p-8 shadow-xl">
+            <h2 class="text-2xl font-bold mb-6 flex items-center">
+                <span class="text-3xl mr-3">📝</span> 
+                立刻執行：你的風水 To-Do List
+            </h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 checklist-container">
+                
+                <!-- Zone 1: Bed -->
+                <div class="bg-indigo-800 bg-opacity-50 p-6 rounded-xl border border-indigo-700">
+                    <h3 class="font-bold text-lg mb-4 text-blue-200 border-b border-indigo-600 pb-2 flex justify-between">
+                        <span>1. 睡床 (正東 $86^{\circ}$)</span>
+                        <span class="text-sm bg-blue-600 px-2 py-0.5 rounded text-white">必做</span>
+                    </h3>
+                    <ul class="space-y-3">
+                        <li class="flex items-start gap-3 cursor-pointer group select-none" onclick="toggleTask(this)">
+                            <div class="w-6 h-6 rounded border-2 border-indigo-400 flex items-center justify-center mt-0.5 group-hover:bg-indigo-600 transition-colors bg-opacity-20 bg-black">
+                                <span class="opacity-0 text-white text-sm font-bold">✓</span>
+                            </div>
+                            <span class="text-indigo-100 transition-opacity">換上<strong>藍色/灰色/冷色系</strong>床單/枕頭套。</span>
+                        </li>
+                        <li class="flex items-start gap-3 cursor-pointer group select-none" onclick="toggleTask(this)">
+                            <div class="w-6 h-6 rounded border-2 border-indigo-400 flex items-center justify-center mt-0.5 group-hover:bg-indigo-600 transition-colors bg-opacity-20 bg-black">
+                                <span class="opacity-0 text-white text-sm font-bold">✓</span>
+                            </div>
+                            <span class="text-indigo-100 transition-opacity">床頭放一個<strong>金屬圓形音樂盒</strong>或一杯水 (金生水)。</span>
+                        </li>
+                        <li class="flex items-start gap-3 cursor-pointer group select-none" onclick="toggleTask(this)">
+                            <div class="w-6 h-6 rounded border-2 border-indigo-400 flex items-center justify-center mt-0.5 group-hover:bg-indigo-600 transition-colors bg-opacity-20 bg-black">
+                                <span class="opacity-0 text-white text-sm font-bold">✓</span>
+                            </div>
+                            <span class="text-indigo-100 transition-opacity">移走此區所有的<strong>紅色物品</strong>或植物。</span>
+                        </li>
+                    </ul>
+                </div>
+
+                <!-- Zone 2: Desk -->
+                <div class="bg-indigo-800 bg-opacity-50 p-6 rounded-xl border border-indigo-700">
+                    <h3 class="font-bold text-lg mb-4 text-yellow-200 border-b border-indigo-600 pb-2 flex justify-between">
+                        <span>2. 辦公桌 (正西 $290^{\circ}$)</span>
+                        <span class="text-sm bg-yellow-600 px-2 py-0.5 rounded text-white">重要</span>
+                    </h3>
+                    <ul class="space-y-3">
+                        <li class="flex items-start gap-3 cursor-pointer group select-none" onclick="toggleTask(this)">
+                            <div class="w-6 h-6 rounded border-2 border-indigo-400 flex items-center justify-center mt-0.5 group-hover:bg-indigo-600 transition-colors bg-opacity-20 bg-black">
+                                <span class="opacity-0 text-white text-sm font-bold">✓</span>
+                            </div>
+                            <span class="text-indigo-100 transition-opacity">桌面放置<strong>黃水晶球</strong>、陶瓷杯或鵝卵石 (土洩火)。</span>
+                        </li>
+                        <li class="flex items-start gap-3 cursor-pointer group select-none" onclick="toggleTask(this)">
+                            <div class="w-6 h-6 rounded border-2 border-indigo-400 flex items-center justify-center mt-0.5 group-hover:bg-indigo-600 transition-colors bg-opacity-20 bg-black">
+                                <span class="opacity-0 text-white text-sm font-bold">✓</span>
+                            </div>
+                            <span class="text-indigo-100 transition-opacity">避免擺放尖銳金屬裝飾或大紅色擺設。</span>
+                        </li>
+                    </ul>
+                </div>
+
+                <!-- Zone 3: Danger Zones -->
+                <div class="bg-red-900 bg-opacity-40 p-6 rounded-xl border border-red-800/50 md:col-span-2">
+                    <h3 class="font-bold text-lg mb-4 text-red-200 border-b border-red-800/50 pb-2 flex justify-between">
+                        <span>3. 必須鎮壓區域 (北/西南/西北)</span>
+                        <span class="text-sm bg-red-600 px-2 py-0.5 rounded text-white animate-pulse">緊急</span>
+                    </h3>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                        <div>
+                            <strong class="text-white block mb-2 text-sm uppercase tracking-wide">正北方 (五黃災星)</strong>
+                            <li class="flex items-start gap-3 cursor-pointer group select-none" onclick="toggleTask(this)">
+                                <div class="w-6 h-6 rounded border-2 border-red-400 flex items-center justify-center mt-0.5 group-hover:bg-red-600 transition-colors bg-opacity-20 bg-black">
+                                    <span class="opacity-0 text-white text-sm font-bold">✓</span>
+                                </div>
+                                <span class="text-red-100 text-sm transition-opacity">放置<strong>銅片、六帝錢</strong>或銅鐘化解。</span>
+                            </li>
+                        </div>
+                        <div>
+                            <strong class="text-white block mb-2 text-sm uppercase tracking-wide">西南方 (二黑病符)</strong>
+                            <li class="flex items-start gap-3 cursor-pointer group select-none" onclick="toggleTask(this)">
+                                <div class="w-6 h-6 rounded border-2 border-red-400 flex items-center justify-center mt-0.5 group-hover:bg-red-600 transition-colors bg-opacity-20 bg-black">
+                                    <span class="opacity-0 text-white text-sm font-bold">✓</span>
+                                </div>
+                                <span class="text-red-100 text-sm transition-opacity">放置開蓋的<strong>金屬銅葫蘆</strong>吸病氣。</span>
+                            </li>
+                        </div>
+                        <div>
+                            <strong class="text-white block mb-2 text-sm uppercase tracking-wide">西北方 (三碧是非)</strong>
+                            <li class="flex items-start gap-3 cursor-pointer group select-none" onclick="toggleTask(this)">
+                                <div class="w-6 h-6 rounded border-2 border-red-400 flex items-center justify-center mt-0.5 group-hover:bg-red-600 transition-colors bg-opacity-20 bg-black">
+                                    <span class="opacity-0 text-white text-sm font-bold">✓</span>
+                                </div>
+                                <span class="text-red-100 text-sm transition-opacity">放置<strong>紅色地氈</strong>或長亮紅燈 (火洩木)。</span>
+                            </li>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+    </main>
+
+    <footer class="bg-slate-900 text-slate-400 py-8 text-center mt-12">
+        <p class="text-sm">Karen 2026 丙午年風水報告 · AI 顧問生成</p>
+        <p class="text-xs mt-2 opacity-50">風水命理僅供參考，心態決定境界。</p>
+    </footer>
+
+    <script>
+        // --- Data ---
+        
+        const zoneData = {
+            'N': {
+                title: "正北方 (五黃災星) - 🚫 最危險",
+                stars: "五黃廉貞星 (土)",
+                desc: "全屋最危險方位，專管意外、災禍。絕對不能動土，不能有紅。",
+                action: "【必做】掛一串六帝錢，或者安忍水（銅錢+鹽水）。盡量少在這個方位活動。",
+                color: "text-red-600",
+                bg: "bg-red-50"
+            },
+            'E': {
+                title: "正東方 (睡床 $86^{\circ}$) - ✅ 救命位",
+                stars: "一白貪狼星 (水)",
+                desc: "你的睡床位置！一白水星正好幫你的八字降溫。有利人緣、思考、冷靜。",
+                action: "【必做】換藍色/灰色床單。床頭放金屬音樂盒或一杯水。不要放植物。",
+                color: "text-blue-600",
+                bg: "bg-blue-50"
+            },
+            'W': {
+                title: "正西方 (辦公桌 $290^{\circ}$) - ⚠️ 雙刃劍",
+                stars: "九紫右弼星 (火)",
+                desc: "火生土生金。雖然旺財，但火太猛會讓你更加煩躁。賺錢快，壓力大。",
+                action: "【必做】在桌上放黃色物品（黃水晶球、陶瓷、石春）去洩火氣。不要放太多紅色。",
+                color: "text-yellow-600",
+                bg: "bg-yellow-50"
+            },
+            'SW': {
+                title: "西南方 (二黑病符) - 😷 藥煲位",
+                stars: "二黑巨門星 (土)",
+                desc: "病位。特別影響女性長輩（即係你）。容易有腸胃、婦科問題。",
+                action: "【必做】放一個金屬銅葫蘆（要開蓋）吸病氣。",
+                color: "text-orange-600",
+                bg: "bg-orange-50"
+            },
+            'NW': {
+                title: "西北方 (三碧是非) - 🤬 吵架位",
+                stars: "三碧祿存星 (木)",
+                desc: "爭吵、官非、是非位。你今年本身就容易有口舌，這裡處理不好會家嘈屋閉。",
+                action: "【必做】點火！放紅色地氈、紅色咕𠱸或紅燈。利用「火」去洩木氣。",
+                color: "text-orange-600",
+                bg: "bg-orange-50"
+            },
+            'S': {
+                title: "正南方 (四綠文昌)",
+                stars: "四綠文曲星 (木)",
+                desc: "文昌位，利學習，但今年木生火，可能越學越燥。",
+                action: "放四支富貴竹可以催文昌，但如果你覺得太燥，就改放一杯水。",
+                color: "text-green-600",
+                bg: "bg-green-50"
+            },
+            'SE': {
+                title: "東南方",
+                stars: "運程平平",
+                desc: "此方位今年相對平穩，無大吉凶。",
+                action: "保持整潔光猛即可。",
+                color: "text-slate-600",
+                bg: "bg-slate-50"
+            },
+            'NE': {
+                title: "東北方",
+                stars: "八白財星 (土)",
+                desc: "雖然是退氣財星，但依然有少少財氣。",
+                action: "可以放紅色或陶瓷物品催財。",
+                color: "text-slate-600",
+                bg: "bg-slate-50"
+            }
+        };
+
+        const monthlyData = {
+            labels: ['正月(寅)', '二月(卯)', '三月(辰)', '四月(巳)', '五月(午)', '六月(未)', '七月(申)', '八月(酉)', '九月(戌)', '十月(亥)', '十一月(子)', '十二月(丑)'],
+            advice: [
+                "開局不錯，木氣旺，自信心強。",
+                "桃花運強，但也容易因為感情煩惱。",
+                "財運平穩，適合做規劃。",
+                "火氣開始上升，注意心血管，不要太急躁。",
+                "【極度危險】火最旺的月份，壓力爆煲，隨時想罵人。要忍！",
+                "燥土之月，心情煩悶，適合去水邊散心。",
+                "金火相剋，容易有呼吸道問題或金屬利器受傷。",
+                "是非口舌多，少說話多做事。",
+                "【財氣沖天但心情差】伏吟月，會有大筆錢過手，建議主動花錢買快樂。",
+                "終於舒服了！水來潤木，頭腦清醒，最適合做決策。",
+                "全年最順的月份，貴人多，好好把握。",
+                "年尾收爐，平穩過渡，準備迎接下一年。"
+            ],
+            stress: [30, 40, 35, 70, 95, 85, 75, 60, 90, 20, 10, 25],
+            wealth: [50, 60, 55, 65, 80, 75, 40, 30, 95, 70, 85, 60]
+        };
+
+        // --- Functions ---
+
+        function showZone(zone) {
+            const container = document.getElementById('zone-details');
+            const data = zoneData[zone];
+            
+            if (!data) return;
+
+            // Highlight grid item
+            document.querySelectorAll('.compass-grid-item').forEach(el => {
+                el.classList.remove('active-zone', 'ring-2', 'ring-blue-500', 'bg-slate-200');
+            });
+            // Visual feedback for grid buttons handled by CSS on focus/hover, but could add active class here if needed.
+            // Let's add the active-zone class to the clicked one if possible, but the button call is by onclick not reference.
+            // Simplified: we will just update the content panel.
+            
+            container.innerHTML = `
+                <div class="animate-fade-in-up transition-all duration-500 ease-out">
+                    <div class="flex items-center justify-between mb-4">
+                        <h3 class="text-2xl font-bold ${data.color}">${data.title}</h3>
+                        <span class="px-3 py-1 rounded-full text-sm font-bold bg-white border shadow-sm">${data.stars}</span>
+                    </div>
+                    <div class="mb-6 p-4 rounded-lg bg-white border border-slate-200 shadow-sm">
+                        <h4 class="font-bold text-slate-700 mb-2">方位解讀：</h4>
+                        <p class="text-slate-600">${data.desc}</p>
+                    </div>
+                    <div class="p-5 rounded-lg ${data.bg} border border-opacity-50 border-current shadow-md">
+                        <h4 class="font-bold text-slate-800 mb-2 flex items-center">
+                            <span class="mr-2 text-xl">⚡</span> 實戰行動 (Action Plan)：
+                        </h4>
+                        <p class="text-slate-800 font-medium leading-relaxed">${data.action}</p>
+                    </div>
+                </div>
+            `;
+        }
+
+        function toggleTask(el) {
+            const checkmark = el.querySelector('div span');
+            const text = el.querySelector('span:last-child');
+            const box = el.querySelector('div');
+
+            if (text.classList.contains('line-through')) {
+                // Uncheck
+                text.classList.remove('line-through', 'opacity-50');
+                checkmark.classList.add('opacity-0');
+                box.classList.remove('bg-indigo-600', 'bg-red-600', 'border-transparent', 'bg-opacity-100');
+                box.classList.add('bg-opacity-20');
+            } else {
+                // Check
+                text.classList.add('line-through', 'opacity-50');
+                checkmark.classList.remove('opacity-0');
+                
+                box.classList.remove('bg-opacity-20');
+                box.classList.add('bg-opacity-100');
+
+                if (el.closest('.bg-red-900')) {
+                    box.classList.add('bg-red-600', 'border-transparent');
+                } else {
+                    box.classList.add('bg-indigo-600', 'border-transparent');
+                }
+            }
+        }
+
+        // --- Charts ---
+
+        document.addEventListener('DOMContentLoaded', () => {
+            
+            // 1. Element Balance Chart (Doughnut)
+            const ctxElement = document.getElementById('elementChart').getContext('2d');
+            new Chart(ctxElement, {
+                type: 'doughnut',
+                data: {
+                    labels: ['火 (食傷 - 過旺)', '土 (財星 - 旺)', '木 (日主 - 受洩)', '金 (官殺 - 受剋)', '水 (印星 - 缺!!)'],
+                    datasets: [{
+                        data: [45, 30, 15, 5, 5],
+                        backgroundColor: [
+                            '#ef4444', // Red (Fire)
+                            '#d97706', // Yellow (Earth)
+                            '#22c55e', // Green (Wood)
+                            '#eab308', // Gold (Metal)
+                            '#3b82f6'  // Blue (Water)
+                        ],
+                        borderWidth: 2,
+                        borderColor: '#ffffff',
+                        hoverOffset: 10
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    cutout: '60%',
+                    plugins: {
+                        legend: { position: 'right', labels: { font: { family: 'Noto Sans HK' } } },
+                        tooltip: {
+                            backgroundColor: 'rgba(255, 255, 255, 0.95)',
+                            titleColor: '#1e293b',
+                            bodyColor: '#334155',
+                            borderColor: '#e2e8f0',
+                            borderWidth: 1,
+                            callbacks: {
+                                label: function(context) {
+                                    return context.label + ': ' + context.raw + '%';
+                                },
+                                title: function(tooltipItems) {
+                                    const item = tooltipItems[0];
+                                    let label = item.chart.data.labels[item.dataIndex];
+                                    return Array.isArray(label) ? label.join(' ') : label;
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+
+            // 2. Yearly Chart (Line)
+            const ctxYearly = document.getElementById('yearlyChart').getContext('2d');
+            const yearlyChart = new Chart(ctxYearly, {
+                type: 'line',
+                data: {
+                    labels: monthlyData.labels,
+                    datasets: [
+                        {
+                            label: '燥底/壓力指數 (越低越好)',
+                            data: monthlyData.stress,
+                            borderColor: '#ef4444',
+                            backgroundColor: 'rgba(239, 68, 68, 0.1)',
+                            borderWidth: 3,
+                            tension: 0.4,
+                            fill: true,
+                            pointRadius: 6,
+                            pointHoverRadius: 9,
+                            pointBackgroundColor: '#ffffff',
+                            pointBorderColor: '#ef4444',
+                            pointBorderWidth: 2
+                        },
+                        {
+                            label: '財運機遇 (越高越好)',
+                            data: monthlyData.wealth,
+                            borderColor: '#eab308', // Gold
+                            backgroundColor: 'rgba(234, 179, 8, 0.05)',
+                            borderWidth: 3,
+                            borderDash: [5, 5],
+                            tension: 0.4,
+                            pointRadius: 6,
+                            pointHoverRadius: 9,
+                            pointBackgroundColor: '#ffffff',
+                            pointBorderColor: '#eab308',
+                            pointBorderWidth: 2
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    interaction: {
+                        mode: 'index',
+                        intersect: false,
+                    },
+                    plugins: {
+                        legend: {
+                            labels: { font: { family: 'Noto Sans HK' } }
+                        },
+                        tooltip: {
+                            backgroundColor: 'rgba(15, 23, 42, 0.9)',
+                            padding: 12,
+                            titleFont: { size: 14, family: 'Noto Sans HK' },
+                            bodyFont: { size: 13, family: 'Noto Sans HK' },
+                            callbacks: {
+                                title: function(tooltipItems) {
+                                    const item = tooltipItems[0];
+                                    let label = item.chart.data.labels[item.dataIndex];
+                                    return Array.isArray(label) ? label.join(' ') : label;
+                                },
+                                afterBody: function(tooltipItems) {
+                                    const index = tooltipItems[0].dataIndex;
+                                    const display = document.getElementById('month-advice-display');
+                                    display.innerHTML = `<strong class="text-yellow-400 text-lg">${monthlyData.labels[index]}</strong><br/><span class="text-gray-200 mt-1 block">${monthlyData.advice[index]}</span>`;
+                                    display.classList.remove('hidden');
+                                    // Scroll to advice on mobile if needed, but might be jarring.
+                                    return ''; // Don't add to tooltip body directly to keep it clean, utilizing the external div.
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            max: 100,
+                            grid: { color: '#f1f5f9' },
+                            ticks: { font: { family: 'Noto Sans HK' } }
+                        },
+                        x: {
+                            grid: { display: false },
+                            ticks: { font: { family: 'Noto Sans HK' } }
+                        }
+                    }
+                }
+            });
+            
+            // Initialize Grid (Show Center or North by default)
+            showZone('N'); // Show the most dangerous one first as warning
+        });
+    </script>
+</body>
+</html>
